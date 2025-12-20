@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module D_Latch (input D_in, En, output Q, output Q_n);
 
     wire S, R;

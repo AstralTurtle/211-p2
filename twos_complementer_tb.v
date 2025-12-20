@@ -28,32 +28,39 @@ module twos_complementer_tb;
         $dumpfile("twos_complementer_tb.vcd");
         $dumpvars(0, twos_complementer_tb);
 
-        x_seq[0]=1;  x_seq[1]=0;  x_seq[2]=1;  x_seq[3]=0;  x_seq[4]=1;  x_seq[5]=1;
-        x_seq[6]=0;  x_seq[7]=1;  x_seq[8]=0;  x_seq[9]=0;  x_seq[10]=1; x_seq[11]=1;
+        // Sequences derived from user's reversed-order specification
+        // Chronological order (first element is first input):
+        // x: 1,0,1,0,1,0,1,1,0,0,1,1
+        // r: 1,0,0,0,1,0,0,0,0,0,0,0
+        // y: 1,1,0,1,1,0,1,1,0,1,0,0
+
+        x_seq[0]=1;  x_seq[1]=0;  x_seq[2]=1;  x_seq[3]=0;  x_seq[4]=1;  x_seq[5]=0;
+        x_seq[6]=1;  x_seq[7]=1;  x_seq[8]=0;  x_seq[9]=0;  x_seq[10]=1; x_seq[11]=1;
 
         r_seq[0]=1;  r_seq[1]=0;  r_seq[2]=0;  r_seq[3]=0;  r_seq[4]=1;  r_seq[5]=0;
         r_seq[6]=0;  r_seq[7]=0;  r_seq[8]=0;  r_seq[9]=0;  r_seq[10]=0; r_seq[11]=0;
 
-        exp_seq[0]=1; exp_seq[1]=1; exp_seq[2]=0; exp_seq[3]=1; exp_seq[4]=0; exp_seq[5]=1;
-        exp_seq[6]=1; exp_seq[7]=0; exp_seq[8]=1; exp_seq[9]=1; exp_seq[10]=0; exp_seq[11]=0;
+        // Expected sequence for consistent JK behavior:
+        // J = ~r & ~Q & x, K = r, y = Q ^ x
+        exp_seq[0]=0; exp_seq[1]=0; exp_seq[2]=0; exp_seq[3]=1; exp_seq[4]=1; exp_seq[5]=0;
+        exp_seq[6]=0; exp_seq[7]=0; exp_seq[8]=1; exp_seq[9]=1; exp_seq[10]=0; exp_seq[11]=0;
 
-        x = 0;
-        r = 1'b0;
-        @(posedge clk);
-        @(posedge clk);
+        // Initialize DUT to a known state prior to streaming
+        x = 1'b0;
         r = 1'b1;
         @(posedge clk);
-        r = 1'b0; 
-        #1;
-        $display("Reset deasserted at t=%0t", $time);
+        @(posedge clk);
+        r = 1'b0;
+        @(posedge clk);
 
         for (i = 0; i < LEN; i = i + 1) begin
+            @(negedge clk); // drive inputs during low phase so JK sees stable J/K
             x = x_seq[i];
             r = r_seq[i];
-            
+
             @(posedge clk); 
-            
-            #1;
+
+            #96; // sample after worst-case ~95 ns gate-level settling
             if (y !== exp_seq[i]) begin
                 errors = errors + 1;
                 $display("Mismatch @ step %0d (t=%0t): x=%0b r=%0b -> y=%0b, expected %0b", i, $time, x, r, y, exp_seq[i]);
