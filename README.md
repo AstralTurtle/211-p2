@@ -1,7 +1,6 @@
-# 211-p2 — Two's Complementer (Sequential Logic)
+# Sequential Two's Complementer
 
-This project implements a serial two's complementer using gate-level modeling with the provided delay estimates. It uses one `JK_FF` built from D latches, with combinational control logic implementing the state transition and output equations.
-
+This project implements a serial two's complementer using gate-level modeling.
 ## Design Intent
 
 - The internal state `Q` is controlled by:
@@ -18,6 +17,7 @@ This project implements a serial two's complementer using gate-level modeling wi
 ## Timing Estimates
 
 Gate primitives include delays:
+
 - `D_Latch` (in `flipflops.v`): 29 ns
 - `D_FF` (in `flipflops.v`): 34 ns
 - `JK_FF` (in `flipflops.v`): ~70 ns
@@ -47,6 +47,19 @@ Behavior:
 - Step 3: State is now 1; output inverts (Q=1, x=0 → y=1).
 - Step 4: Reset `r=1` clears state back to 0; output is 1 (pre-reset).
 - Steps 5+: State remains 0 or holds based on subsequent inputs.
+
+## State/Output Table
+
+| r | x | Q (curr) | Q (next) | y |
+|:-:|:-:|:-------:|:--------:|:-:|
+| 0 | 0 |    0    |    0     |     0     |
+| 0 | 1 |    0    |    1     |     1     |
+| 0 | 0 |    1    |    1     |     1     |
+| 0 | 1 |    1    |    1     |     0     |
+| 1 | 0 |    0    |    0     |     0     |
+| 1 | 1 |    0    |    0     |     1     |
+| 1 | 0 |    1    |    0     |     0     |
+| 1 | 1 |    1    |    0     |     1     |
 
 ## Notes
 
